@@ -361,25 +361,21 @@
       background: #FFFFFF;
       border: 1px solid var(--primary-border);
       border-radius: 12px;
-      padding: 8px 12px;
+      min-height: 54px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .back-reading-kanji {
-      font-family: 'Noto Sans JP', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-muted);
+      justify-content: center;
+      text-align: center;
     }
 
     .back-furigana {
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 17px;
+      font-size: 24px;
       font-weight: 700;
       color: var(--primary);
+      line-height: 1.3;
+      text-align: center;
     }
 
     .back-meaning-box {
@@ -590,7 +586,6 @@
           <div class="flashcard-face flashcard-back">
             <span class="card-badge-tag card-badge-back">Belakang • Arti &amp; Contoh</span>
             <div class="back-reading-box">
-              <span id="fcBackKanji" class="back-reading-kanji"></span>
               <span id="fcBackFurigana" class="back-furigana"></span>
             </div>
             <div class="back-meaning-box">
@@ -787,7 +782,6 @@
       var item = KANJI_BANK[flashcardIndex];
       document.getElementById("progressText").textContent = (flashcardIndex + 1) + " / " + KANJI_BANK.length;
       document.getElementById("fcFrontKanji").textContent = item.kanji;
-      document.getElementById("fcBackKanji").textContent = item.kanji;
       document.getElementById("fcBackFurigana").textContent = item.reading;
       document.getElementById("fcBackMeaning").textContent = item.meaning;
       document.getElementById("fcBackExampleJp").textContent = item.exJp;
