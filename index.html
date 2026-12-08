@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kanji Irodori</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F4F7FB;
+      --bg-card: #FFFFFF;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --pastel-pink: #FDF2F8;
+      --pastel-pink-border: #FBCFE8;
+      --pastel-pink-text: #9D174D;
+      --pastel-mint: #ECFDF5;
+      --pastel-mint-border: #A7F3D0;
+      --pastel-mint-text: #065F46;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border-subtle: #E2E8F0;
+      --shadow-soft: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -3px rgba(15, 23, 42, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      min-height: 100dvh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--shadow-soft);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .player-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+
+    .pill-irodori {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .progress-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .sub-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .step-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .audio-status-mini {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .mode-switcher-box {
+      width: 100%;
+      background: #F8FAFC;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-tab-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-tab-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .mode-panel {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+    }
+
+    .mode-panel.active {
+      display: flex;
+    }
+
+    /* AUTO AUDIO PANEL */
+    .kanji-question-box {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-height: 152px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--primary-border);
+      border-radius: 16px;
+      padding: 18px 46px 16px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .kanji-question-text {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: clamp(1.85rem, 8vw, 2.75rem);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      margin-bottom: 6px;
+    }
+
+    .hiragana-reading-text {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .sound-icon-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--primary-border);
+      background: #FFFFFF;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sound-icon-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    .sound-icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .info-card {
+      width: 100%;
+      background: #F8FAFC;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .meaning-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .example-jp {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 2px;
+      line-height: 1.4;
+    }
+
+    .example-id {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* FLASHCARD 3D FLIP PANEL */
+    .flashcard-scene {
+      width: 100%;
+      perspective: 1100px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 245px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flashcard-scene.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: relative;
+      width: 100%;
+      min-height: 245px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .flashcard-front {
+      background: linear-gradient(160deg, #FFFFFF 0%, #EFF6FF 100%);
+      border: 1.5px solid var(--primary-border);
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-badge-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--pastel-pink);
+      color: var(--pastel-pink-text);
+      border: 1px solid var(--pastel-pink-border);
+    }
+
+    .card-badge-back {
+      background: var(--pastel-mint);
+      color: var(--pastel-mint-text);
+      border: 1px solid var(--pastel-mint-border);
+    }
+
+    .flashcard-kanji {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: clamp(2.1rem, 9vw, 3rem);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .flip-hint-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .flashcard-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #FFFFFF 0%, #FDF2F8 100%);
+      border: 1.5px solid var(--pastel-pink-border);
+      justify-content: flex-start;
+      padding-top: 42px;
+      gap: 8px;
+    }
+
+    .back-reading-box {
+      background: #FFFFFF;
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .back-reading-kanji {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .back-furigana {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .back-meaning-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .back-meaning-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .back-meaning-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .back-example-box {
+      background: var(--pastel-mint);
+      border: 1px solid var(--pastel-mint-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .back-example-jp {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--pastel-mint-text);
+      line-height: 1.35;
+      margin-bottom: 2px;
+    }
+
+    .back-example-id {
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .flashcard-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 46px;
+      background: #F1F5F9;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-secondary:hover {
+      background: #E2E8F0;
+    }
+
+    .btn-accent-pastel {
+      width: 100%;
+      height: 46px;
+      background: var(--pastel-pink);
+      color: var(--pastel-pink-text);
+      border: 1px solid var(--pastel-pink-border);
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-accent-pastel:hover {
+      background: #FCE7F3;
+    }
+
+    .badge-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .ig-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #F8FAFC;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .ig-badge svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    @media (max-height: 680px) {
+      .app-container {
+        padding: 16px;
+      }
+      .flashcard-inner, .flashcard-face {
+        min-height: 215px;
+      }
+      .btn-primary {
+        height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container">
+    <div class="player-top-bar">
+      <span class="pill-irodori">IRODORI</span>
+      <span id="progressText" class="progress-pill">1 / 39</span>
+    </div>
+
+    <div class="sub-header-row">
+      <span class="step-label">Persiapan Shiken Step 15</span>
+      <span id="audioStatusMini" class="audio-status-mini">Auto • Siap</span>
+    </div>
+
+    <div class="mode-switcher-box">
+      <button type="button" id="tabAutoBtn" class="mode-tab-btn active" onclick="gantiMode('auto')">Auto</button>
+      <button type="button" id="tabFlashcardBtn" class="mode-tab-btn" onclick="gantiMode('flashcard')">Flashcard</button>
+    </div>
+
+    <!-- MODE 1: AUTO -->
+    <section id="autoPanel" class="mode-panel active">
+      <div class="kanji-question-box">
+        <div id="kanjiPrompt" class="kanji-question-text"></div>
+        <div id="hiraganaPrompt" class="hiragana-reading-text"></div>
+        <button type="button" class="sound-icon-btn" title="Putar Suara Kanji & Arti" aria-label="Putar Suara Kanji & Arti" onclick="putarSuaraItemAktif()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="info-card">
+        <div class="info-label">Arti</div>
+        <div id="meaningText" class="meaning-text"></div>
+        <div class="info-label">Contoh Kalimat</div>
+        <div id="exampleJpText" class="example-jp"></div>
+        <div id="exampleIdText" class="example-id"></div>
+      </div>
+
+      <button type="button" id="startAutoBtn" class="btn-primary" onclick="mulaiPutarOtomatis()">Mulai</button>
+    </section>
+
+    <!-- MODE 2: FLASHCARD -->
+    <section id="flashcardPanel" class="mode-panel">
+      <div id="flashcardScene" class="flashcard-scene" onclick="balikKartu()">
+        <div id="flashcardInner" class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <span class="card-badge-tag">Depan • Kanji</span>
+            <div id="fcFrontKanji" class="flashcard-kanji"></div>
+            <div class="flip-hint-text">Ketuk kartu untuk melihat bacaan &amp; arti</div>
+          </div>
+
+          <div class="flashcard-face flashcard-back">
+            <span class="card-badge-tag card-badge-back">Belakang • Arti &amp; Contoh</span>
+            <div class="back-reading-box">
+              <span id="fcBackKanji" class="back-reading-kanji"></span>
+              <span id="fcBackFurigana" class="back-furigana"></span>
+            </div>
+            <div class="back-meaning-box">
+              <div class="back-meaning-label">Arti Bahasa Indonesia</div>
+              <div id="fcBackMeaning" class="back-meaning-val"></div>
+            </div>
+            <div class="back-example-box">
+              <div class="back-meaning-label">Contoh Kalimat</div>
+              <div id="fcBackExampleJp" class="back-example-jp"></div>
+              <div id="fcBackExampleId" class="back-example-id"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard-nav-row">
+        <button type="button" class="btn-secondary" onclick="kartuSebelumnya()">Sebelumnya</button>
+        <button type="button" class="btn-accent-pastel" onclick="acakKartu()">Acak</button>
+        <button type="button" class="btn-secondary" onclick="kartuSelanjutnya()">Selanjutnya</button>
+      </div>
+    </section>
+
+    <div class="badge-wrapper">
+      <div class="ig-badge">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span>@ksmrr_</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    var KANJI_BANK = [
+      { kanji: "高校", reading: "こうこう", meaning: "SMA / sekolah menengah atas", exJp: "高校のとき、テニスをしました。", exId: "Waktu SMA, saya bermain tenis." },
+      { kanji: "言う", reading: "いう", meaning: "berkata / mengatakan", exJp: "せんせいがそう言いました。", exId: "Guru berkata demikian." },
+      { kanji: "大学", reading: "だいがく", meaning: "universitas / perguruan tinggi", exJp: "らいねん、大学に入ります。", exId: "Tahun depan masuk universitas." },
+      { kanji: "書く", reading: "かく", meaning: "menulis", exJp: "ノートにメモを書きます。", exId: "Menulis catatan di buku tulis." },
+      { kanji: "練習", reading: "れんしゅう", meaning: "latihan", exJp: "まいにちかんじを練習します。", exId: "Setiap hari berlatih kanji." },
+      { kanji: "貸す", reading: "かす", meaning: "meminjamkan", exJp: "ともだちにほんを貸します。", exId: "Meminjamkan buku kepada teman." },
+      { kanji: "漢字", reading: "かんじ", meaning: "huruf kanji", exJp: "漢字をたくさんおぼえます。", exId: "Menghafal banyak huruf kanji." },
+      { kanji: "教える", reading: "おしえる", meaning: "mengajar / memberi tahu", exJp: "にほんごを教えてください。", exId: "Tolong ajarkan bahasa Jepang." },
+      { kanji: "無料", reading: "むりょう", meaning: "gratis / bebas biaya", exJp: "このクラスは無料です。", exId: "Kelas ini gratis." },
+      { kanji: "説明する", reading: "せつめいする", meaning: "menjelaskan / menerangkan", exJp: "ルールを説明します。", exId: "Menjelaskan aturannya." },
+      { kanji: "午前", reading: "ごぜん", meaning: "pagi / AM (sebelum tengah hari)", exJp: "午前9時にじゅぎょうがはじまります。", exId: "Pelajaran dimulai pukul 9 pagi." },
+      { kanji: "全部", reading: "ぜんぶ", meaning: "semua / seluruhnya", exJp: "もんだいを全部おわりました。", exId: "Menyelesaikan semua soal." },
+      { kanji: "午後", reading: "ごご", meaning: "siang/sore/malam / PM (setelah tengah hari)", exJp: "午後2時にかいぎがあります。", exId: "Ada rapat pukul 2 siang/sore." },
+      { kanji: "〜回", reading: "〜かい", meaning: "... kali (kata bantu bilangan untuk frekuensi/putaran)", exJp: "しゅうに2回うんどうします。", exId: "Berolahraga 2 kali seminggu." },
+      { kanji: "教科書", reading: "きょうかしょ", meaning: "buku pelajaran / buku teks", exJp: "きょうは教科書をつかいます。", exId: "Hari ini memakai buku pelajaran." },
+      { kanji: "参加する", reading: "さんかする", meaning: "ikut serta / berpartisipasi", exJp: "イベントに参加します。", exId: "Berpartisipasi dalam acara." },
+      { kanji: "教室", reading: "きょうしつ", meaning: "ruang kelas", exJp: "2階の教室へ行ってください。", exId: "Silakan pergi ke ruang kelas di lantai 2." },
+      { kanji: "用意する", reading: "よういする", meaning: "menyiapkan / mempersiapkan", exJp: "しんぶんを用意します。", exId: "Menyiapkan koran/bahan." },
+      { kanji: "先生", reading: "せんせい", meaning: "guru / dosen", exJp: "先生にしつもんします。", exId: "Bertanya kepada guru." },
+      { kanji: "最近", reading: "さいきん", meaning: "akhir-akhir ini / baru-baru ini", exJp: "最近、いそがしいです。", exId: "Akhir-akhir ini saya sibuk." },
+      { kanji: "違う", reading: "ちがう", meaning: "berbeda / salah", exJp: "こたえが少し違います。", exId: "Jawabannya sedikit berbeda/salah." },
+      { kanji: "授業", reading: "じゅぎょう", meaning: "pelajaran / kelas", exJp: "9時から授業があります。", exId: "Ada pelajaran mulai pukul 9." },
+      { kanji: "慣れる", reading: "なれる", meaning: "menjadi terbiasa", exJp: "あたらしいせいかつに慣れました。", exId: "Sudah terbiasa dengan kehidupan baru." },
+      { kanji: "問題", reading: "もんだい", meaning: "masalah / soal", exJp: "むずかしい問題があります。", exId: "Ada soal/masalah yang sulit." },
+      { kanji: "増える", reading: "ふえる", meaning: "bertambah / meningkat", exJp: "さんがくしゃが増えました。", exId: "Jumlah peserta bertambah." },
+      { kanji: "大変(な)", reading: "たいへん(な)", meaning: "berat / sulit / repot / sangat", exJp: "きょうのしごとは大変でした。", exId: "Pekerjaan hari ini berat/sangat melelahkan." },
+      { kanji: "笑う", reading: "わらう", meaning: "tertawa / tersenyum", exJp: "みんなが笑いました。", exId: "Semua orang tertawa." },
+      { kanji: "困る", reading: "こまる", meaning: "kesulitan / bingung / kerepotan", exJp: "わからないで困っています。", exId: "Sedang kesulitan/bingung karena tidak mengerti." },
+      { kanji: "苦労する", reading: "くろうする", meaning: "bersusah payah / mengalami kesulitan", exJp: "ひっこしで苦労しました。", exId: "Bersusah payah saat pindahan." },
+      { kanji: "希望", reading: "きぼう", meaning: "harapan / keinginan / cita-cita", exJp: "わたしの希望を書きます。", exId: "Menulis harapan/keinginan saya." },
+      { kanji: "続ける", reading: "つづける", meaning: "melanjutkan / meneruskan", exJp: "べんきょうを続けます。", exId: "Melanjutkan belajar." },
+      { kanji: "募集", reading: "ぼしゅう", meaning: "perekrutan / pendaftaran / penerimaan", exJp: "いま、メンバーを募集しています。", exId: "Sekarang sedang membuka pendaftaran anggota." },
+      { kanji: "考える", reading: "かんがえる", meaning: "berpikir / mempertimbangkan", exJp: "よく考えてください。", exId: "Silakan pikirkan baik-baik." },
+      { kanji: "特に", reading: "とくに", meaning: "terutama / khususnya", exJp: "特にあつい日でした。", exId: "Itu hari yang panas, khususnya." },
+      { kanji: "役に立つ", reading: "やくにたつ", meaning: "berguna / bermanfaat", exJp: "このほんはとても役に立ちます。", exId: "Buku ini sangat berguna." },
+      { kanji: "住む", reading: "すむ", meaning: "tinggal / bertempat tinggal", exJp: "いま、ここに住んでいます。", exId: "Sekarang saya tinggal di sini." },
+      { kanji: "卒業する", reading: "そつぎょうする", meaning: "lulus (dari sekolah/universitas)", exJp: "らいげつ、だいがくを卒業します。", exId: "Bulan depan lulus dari universitas." },
+      { kanji: "建てる", reading: "たてる", meaning: "membangun / mendirikan", exJp: "あたらしいいえを建てます。", exId: "Membangun rumah baru." },
+      { kanji: "留学する", reading: "りゅうがくする", meaning: "belajar/kuliah ke luar negeri", exJp: "にほんへ留学したいです。", exId: "Saya ingin kuliah/belajar ke Jepang." }
+    ];
+
+    var currentMode = "auto";
+    var currentIndex = 0;
+    var flashcardIndex = Math.floor(Math.random() * KANJI_BANK.length);
+    var isFlipped = false;
+    var isPlayingAll = false;
+    var playAllToken = 0;
+
+    function updateAudioStatus(text) {
+      document.getElementById("audioStatusMini").textContent = text;
+    }
+
+    function hentikanSuara() {
+      playAllToken++;
+      isPlayingAll = false;
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
+    function ucapkanTeks(teks, lang, rate, onDone) {
+      if (!("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      try {
+        var utter = new SpeechSynthesisUtterance(teks);
+        utter.lang = lang;
+        utter.rate = rate || 0.95;
+        utter.onend = function() {
+          if (onDone) onDone();
+        };
+        utter.onerror = function() {
+          if (onDone) onDone();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (onDone) onDone();
+      }
+    }
+
+    function ucapkanKanjiDanArti(item, onDone) {
+      var token = playAllToken;
+      var bacaanBersih = item.reading.replace(/〜/g, "").replace(/[()]/g, "");
+      var artiBersih = item.meaning.replace(/\//g, ", ");
+
+      updateAudioStatus((currentIndex + 1) + "/" + KANJI_BANK.length + " • " + item.kanji);
+      ucapkanTeks(bacaanBersih, "ja-JP", 0.92, function() {
+        if (token !== playAllToken) return;
+        updateAudioStatus("Arti: " + item.meaning);
+        ucapkanTeks(artiBersih, "id-ID", 1.0, function() {
+          if (token !== playAllToken) return;
+          if (onDone) onDone();
+        });
+      });
+    }
+
+    function mulaiPutarOtomatis() {
+      hentikanSuara();
+      isPlayingAll = true;
+      var token = playAllToken;
+      var idx = 0;
+
+      function putarUrutan() {
+        if (!isPlayingAll || token !== playAllToken) return;
+        if (idx >= KANJI_BANK.length) {
+          isPlayingAll = false;
+          updateAudioStatus("Selesai");
+          return;
+        }
+        currentIndex = idx;
+        tampilkanAutoItem();
+        var item = KANJI_BANK[idx];
+        idx++;
+        ucapkanKanjiDanArti(item, function() {
+          if (!isPlayingAll || token !== playAllToken) return;
+          setTimeout(putarUrutan, 300);
+        });
+      }
+
+      putarUrutan();
+    }
+
+    function putarSuaraItemAktif() {
+      hentikanSuara();
+      var token = playAllToken;
+      var item = KANJI_BANK[currentIndex];
+      ucapkanKanjiDanArti(item, function() {
+        if (token === playAllToken) {
+          updateAudioStatus("Auto • Siap");
+        }
+      });
+    }
+
+    function tampilkanAutoItem() {
+      var item = KANJI_BANK[currentIndex];
+      document.getElementById("progressText").textContent = (currentIndex + 1) + " / " + KANJI_BANK.length;
+      document.getElementById("kanjiPrompt").textContent = item.kanji;
+      document.getElementById("hiraganaPrompt").textContent = item.reading;
+      document.getElementById("meaningText").textContent = item.meaning;
+      document.getElementById("exampleJpText").textContent = item.exJp;
+      document.getElementById("exampleIdText").textContent = item.exId;
+    }
+
+    function setFlipState(flipped) {
+      isFlipped = flipped;
+      var scene = document.getElementById("flashcardScene");
+      if (flipped) {
+        scene.classList.add("flipped");
+      } else {
+        scene.classList.remove("flipped");
+      }
+    }
+
+    function tampilkanFlashcard() {
+      var item = KANJI_BANK[flashcardIndex];
+      document.getElementById("progressText").textContent = (flashcardIndex + 1) + " / " + KANJI_BANK.length;
+      document.getElementById("fcFrontKanji").textContent = item.kanji;
+      document.getElementById("fcBackKanji").textContent = item.kanji;
+      document.getElementById("fcBackFurigana").textContent = item.reading;
+      document.getElementById("fcBackMeaning").textContent = item.meaning;
+      document.getElementById("fcBackExampleJp").textContent = item.exJp;
+      document.getElementById("fcBackExampleId").textContent = item.exId;
+      updateAudioStatus("Flashcard • " + (isFlipped ? "Belakang" : "Depan"));
+    }
+
+    function balikKartu() {
+      setFlipState(!isFlipped);
+      updateAudioStatus("Flashcard • " + (isFlipped ? "Belakang" : "Depan"));
+    }
+
+    function kartuSelanjutnya() {
+      setFlipState(false);
+      flashcardIndex = (flashcardIndex + 1) % KANJI_BANK.length;
+      tampilkanFlashcard();
+    }
+
+    function kartuSebelumnya() {
+      setFlipState(false);
+      flashcardIndex = (flashcardIndex - 1 + KANJI_BANK.length) % KANJI_BANK.length;
+      tampilkanFlashcard();
+    }
+
+    function acakKartu() {
+      if (KANJI_BANK.length <= 1) return;
+      var nextIdx = Math.floor(Math.random() * KANJI_BANK.length);
+      if (nextIdx === flashcardIndex) {
+        nextIdx = (flashcardIndex + 1) % KANJI_BANK.length;
+      }
+      flashcardIndex = nextIdx;
+      setFlipState(false);
+      tampilkanFlashcard();
+    }
+
+    function gantiMode(mode) {
+      currentMode = mode;
+      var tabAuto = document.getElementById("tabAutoBtn");
+      var tabFc = document.getElementById("tabFlashcardBtn");
+      var autoPanel = document.getElementById("autoPanel");
+      var fcPanel = document.getElementById("flashcardPanel");
+
+      if (mode === "flashcard") {
+        hentikanSuara();
+        tabFc.classList.add("active");
+        tabAuto.classList.remove("active");
+        autoPanel.classList.remove("active");
+        fcPanel.classList.add("active");
+        setFlipState(false);
+        tampilkanFlashcard();
+      } else {
+        tabAuto.classList.add("active");
+        tabFc.classList.remove("active");
+        fcPanel.classList.remove("active");
+        autoPanel.classList.add("active");
+        updateAudioStatus("Auto • Siap");
+        tampilkanAutoItem();
+      }
+    }
+
+    tampilkanAutoItem();
+    tampilkanFlashcard();
+  </script>
+</body>
+</html>
