@@ -160,7 +160,7 @@
       display: flex;
     }
 
-    /* AUTO AUDIO PANEL */
+    /* AUDIO PANEL */
     .kanji-question-box {
       position: relative;
       width: 100%;
@@ -545,15 +545,15 @@
 
     <div class="sub-header-row">
       <span class="step-label">Persiapan Shiken Step 15</span>
-      <span id="audioStatusMini" class="audio-status-mini">Auto • Siap</span>
+      <span id="audioStatusMini" class="audio-status-mini">Audio • Siap</span>
     </div>
 
     <div class="mode-switcher-box">
-      <button type="button" id="tabAutoBtn" class="mode-tab-btn active" onclick="gantiMode('auto')">Auto</button>
+      <button type="button" id="tabAutoBtn" class="mode-tab-btn active" onclick="gantiMode('auto')">Audio</button>
       <button type="button" id="tabFlashcardBtn" class="mode-tab-btn" onclick="gantiMode('flashcard')">Flashcard</button>
     </div>
 
-    <!-- MODE 1: AUTO -->
+    <!-- MODE 1: AUDIO -->
     <section id="autoPanel" class="mode-panel active">
       <div class="kanji-question-box">
         <div id="kanjiPrompt" class="kanji-question-text"></div>
@@ -758,7 +758,7 @@
       var item = KANJI_BANK[currentIndex];
       ucapkanKanjiDanArti(item, function() {
         if (token === playAllToken) {
-          updateAudioStatus("Auto • Siap");
+          updateAudioStatus("Audio • Siap");
         }
       });
     }
@@ -843,7 +843,7 @@
         tabFc.classList.remove("active");
         fcPanel.classList.remove("active");
         autoPanel.classList.add("active");
-        updateAudioStatus("Auto • Siap");
+        updateAudioStatus("Audio • Siap");
         tampilkanAutoItem();
       }
     }
